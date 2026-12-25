@@ -120,7 +120,7 @@ def doctor():
     print('mod built ', (BUILD / 'CS2MapTool.dll').exists(), ' installed', (MOD / 'CS2MapTool.dll').exists())
     print('running   ', pids() or 'no'); print('maps      ', ', '.join(maps()) or '-')
     m = re.search(r'=+ Enabled Mods =+\n(.*?)\n\[', log('Modding.log'), re.S)
-    print('mods in last run:', ' '.join(m[1].split()) if m else 'modding disabled or unknown')
+    print('playset mods in last run:', ' '.join(m[1].split()) if m else 'modding disabled or unknown')
 
 
 def build():

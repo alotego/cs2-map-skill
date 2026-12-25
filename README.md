@@ -16,5 +16,7 @@ Written for game version 1.7.0. Rebuild the mod after each game update.
 
 ## Status
 
-The original mod built and saved the Bollebygd map. This generalised English version compiles against 1.7.0, and the Python tools are tested
-against a stand-in, but it has not yet been run inside the game. First run: `ping`, `status` and a save to a `_test` map. Remove this note after that.
+Tested in game version 1.7.0 on 2026-12-25 on a copy of a finished map: load, save, overwrite guard, net, names, trees, clearnet, water sources,
+measure, flow, screenshots, a test game with trains, uninstall. Not tested in this English version: height imports, fertility, ore and oil,
+start tiles, air connections and `start --no-mods`. The code behind them is the same as in the mod that built the original map.
+The cases in `evals/` have not been run.
