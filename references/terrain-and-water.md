@@ -2,7 +2,22 @@
 
 ## Heightmap
 
-`scripts/heightmap.py DEM.tif OUT LAT LON --extent METRES` writes heightmap.png and worldmap.png.
+Same LAT LON and `--extent` for all three, anywhere on earth:
+
+```
+python scripts/fetch_dem.py dem.tif LAT LON            # ground, GEDTM30; --surface for Copernicus with tree tops
+python scripts/heightmap.py dem.tif out LAT LON        # heightmap.png and worldmap.png
+python scripts/fetch_osm.py osm.json LAT LON           # roads, rail, water in game metres
+```
+
+- **Check the height range against a known peak.** Scale tags lie: the GEDTM30 file declares 0.1 while its values are metres already
+  (`fetch_dem.py` handles it; a file fetched another way will come out ten times too flat). A second source, `--surface`, should
+  agree within some tens of metres.
+- **Sea, fjords and big lakes come out as a flat surface with no depth.** No elevation model here knows the bottom. Dig them: lower
+  everything inside the shoreline, gently from the shore. With `--lift 100` real sea level sits at 100 m in the game, so set the editor's
+  sea level to match, and dig below that. This has not been tried in the game; the one finished map is inland.
+- Steep places (fjords, alps: half the map over 15 degrees) leave little to build on. Show the user the share printed by
+  `heightmap.py` before going on, and suggest another cut or a flatter side valley.
 
 - **Use a terrain model, not a surface model.** Copernicus GLO-30 includes tree tops; smoothing does not remove a forest on a
   hill. GEDTM30 (30 m, global, CC BY 4.0) has the trees removed. A national lidar model is better still where it exists.

@@ -2,7 +2,8 @@
 
 - **Trees:** `cs2map.py trees FILE`. 450 000 trees took about a minute and cost 3 fps on a mid-range card. Keep them off roads, rail, water and
   steep rock; dense at forest edges and near the start, sparse far away; clearings and clumps rather than an even spread. Species by
-  terrain: pine on dry hills, spruce in moist ground, birch and alder at edges and shores. `treelist` gives names. Run `prereqs`:
+  terrain: pine on dry hills, spruce in moist ground, birch and alder at edges and shores. That is for northern Europe; choose
+  species for the climate elsewhere. `treelist` gives names. Run `prereqs`:
   a tree from a DLC would make the map unusable for others.
 - **Fertile land and groundwater** (`fertility`): open flat low land; groundwater in valley floors. **Ore and oil** (`oreoil`): a few smooth fields
   away from lakes and start tiles. Compare totals with the game's own maps. Values are cell sums, not square metres.

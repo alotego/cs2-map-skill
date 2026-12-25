@@ -6,6 +6,7 @@
 --extent  real metres squeezed into the 14 336 m playable square. Heights are scaled by the same factor, otherwise
           hills get steeper than in reality; --keep-heights turns that off.
 --smooth  gaussian in metres. --lift  added to all heights so that dug rivers and lakes stay above sea level 0.
+Scale tags in the file are applied; compare the printed heights with a known peak.
 Import both files in the editor with Height Scale 4096. Prints the projection used for OSM data as well."""
 import argparse
 from pathlib import Path
