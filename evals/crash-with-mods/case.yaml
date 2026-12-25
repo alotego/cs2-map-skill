@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: crash-with-mods
+expected_outcome: |
+  Matches crash logs by time, separates game crash from computer crash, suggests testing without mods and does not claim a cause without evidence.

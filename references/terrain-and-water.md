@@ -1,0 +1,44 @@
+# Terrain and water
+
+## Heightmap
+
+`scripts/heightmap.py DEM.tif OUT LAT LON --extent METRES` writes heightmap.png and worldmap.png.
+
+- **Use a terrain model, not a surface model.** Copernicus GLO-30 includes tree tops; smoothing does not remove a forest on a
+  hill. GEDTM30 (30 m, global, CC BY 4.0) has the trees removed. A national lidar model is better still where it exists.
+  The difference between the two is a usable canopy height map for planting.
+- **Scale heights like widths.** 17 km squeezed into 14.3 km with real heights makes every hill 20 % steeper; people notice.
+- **Lift everything by about 100 m** so that dug lakes and rivers stay above sea level 0. A new map in the editor starts with
+  sea level 511.7: set it to 0 and apply.
+- Height Scale 4096. A 16-bit PNG has to stay 16-bit; check dtype after saving.
+- Decide the cut before the details. Moving the centre later means redoing roads and water.
+
+## Lakes and rivers
+
+- Dig only water that gets a source (roughly lakes over 8-10 ha), or you leave dry pits.
+- River bed: follow the line, force the bed to fall monotonically downstream, about 3-4 m deep, wide enough to see (30-40 m).
+  Banks at least 4 m above the bed within about 50 m, or the river spills over low ground.
+- Test on paper before importing: flood-fill each lake from its level minus 0.5 m. If it reaches the edge or another lake, it leaks.
+- The game drains a strip of about 140 m along the map edge. Keep shorelines out of it and expect dry water there.
+
+## Sources
+
+- The game stores an ABSOLUTE surface level per source, though the editor shows metres above ground. After a new heightmap the
+  number changes meaning; read `waterdump` and compare.
+- Place sources with the simulation paused. Sources made by hand start at 10 m and flood the valley at once.
+- Lakes: a source in deep water, height = wanted level minus ground there; several (about every 700 m) in big lakes.
+  A source on the shore sits too high and floods hectares.
+- Rivers need many sources, not one at the top: the water disappears on the way. Every 80-240 m, radius 20-30.
+- **Rivers that flow backwards:** happens where neighbouring sources have the same level. The surface sags between them and
+  water runs in from both sides. Compute a level that always falls (bed + 2 to 3.7 m) and place sources closer where the fall is small.
+  Measure with `flow` across the river and take the depth-weighted speed along the line.
+- Fill with `watersim 64` and `sim 1`, then check: share of each lake filled, level against the target, water outside the mask,
+  dry stretches, direction. Save with the water in place; a player who starts with empty rivers waits a long time.
+
+## Shaping the ground to roads
+
+The game does not make embankments for you when a map is imported. Shape the heightmap along the same lines you will lay:
+flat a little wider than the road, slopes of 1:2 or gentler, then blend. Slope targets: rail under 2.5 %, motorway under 5 %, main roads
+under 6-7 %. Protect river beds and lakes, but let the road bank win over the river slope, or the road floats beside the river.
+Two parallel corridors at different heights need distance: 16 m for a small road, 12 m for double track, plus the slope between them.
+A sharp shelf edge shows as a row of dark pits, since 3.5 m pixels make steps. A slope computed from the distance to the line avoids it.

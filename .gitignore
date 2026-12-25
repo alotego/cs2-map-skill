@@ -1,0 +1,7 @@
+build/
+cs2map.local.json
+__pycache__/
+*.cok
+*.cid
+.env*
+*-workspace/
