@@ -5,7 +5,7 @@
 
 LINES.json: {"name": {"prefab": "Small Road", "label": "Main Street", "points": [[x, y, z], ...]}, ...}
 x east, z north, y = road surface height in metres. Points on x or z = +-7168 become outside connections.
-Lines that start or end within 1 m of each other share a node. Two lines that cross within 3 m of height get a
+Lines that start or end within 1 m of each other share a node; an end within 2.5 m of another line is joined to it (T-junction). Two lines that cross within 3 m of height get a
 common node (a level crossing for rail + road); with more height between them they stay grade separated.
 Where the surface is > 4.2 m above the ground a bridge is made. Writes OUT_names.tsv for the mod command `roadnames`.
 Shape the ground to the lines (heightmap) first: this only lays the net."""
@@ -42,14 +42,26 @@ for i, (a, s) in enumerate(ends):
     for b, t in ends[:i]:
         if np.hypot(*(L[a].nodes[s] - L[b].nodes[t])[[0, 2]]) < 1: L[a].nodes[s] = L[b].nodes[t].copy()
 
+for a, s in ends:                       # T-junctions: a line that ends on the middle of another one
+    for b in names:
+        p = L[a].nodes[s]; d = np.hypot(L[b].pq[:, 0] - p[0], L[b].pq[:, 2] - p[2]); j = int(d.argmin()); t = float(L[b].q[j])
+        if a == b or d[j] > 30 or min(t, L[b].len - t) < 1: continue
+        if d[j] > 2.5: print(f'WARNING {a} ends {d[j]:.1f} m from {b} at ({p[0]:.0f},{p[2]:.0f}): not joined; move the end onto the line if they should meet'); continue
+        dy = p[1] - L[b].pq[j, 1]
+        if abs(dy) >= 3: print(f'WARNING {a} ends over or under {b} at ({p[0]:.0f},{p[2]:.0f}), dy {dy:.1f}: not joined'); continue
+        L[b].node(t, L[b].f(t)); near = min(L[b].nodes, key=lambda v: abs(v - t)); L[a].nodes[s] = L[b].nodes[near].copy(); print(f'joined     {a} onto {b} ({p[0]:.0f},{p[2]:.0f}) dy {dy:.1f}')
+
+    m = np.abs(L[a].nodes[s][[0, 2]]).max()
+    if .01 < abs(m - H) < 25: print(f'WARNING {a} ends {H - m:.1f} m from the map edge: no outside connection unless x or z is exactly +-7168')
+
 
 def crossings(a, b):
-    P, Q = a.pq[:, [0, 2]][::4], b.pq[:, [0, 2]][::4]; r = np.diff(P, axis=0); q = np.diff(Q, axis=0); out = []
+    ia, ib = (np.unique(np.r_[np.arange(0, len(l.q), 4), len(l.q) - 1]) for l in (a, b)); P, Q = a.pq[ia][:, [0, 2]], b.pq[ib][:, [0, 2]]; r = np.diff(P, axis=0); q = np.diff(Q, axis=0); out = []
     for i in range(len(r)):
         den = r[i, 0] * q[:, 1] - r[i, 1] * q[:, 0]; w = Q[:-1] - P[i]
         with np.errstate(divide='ignore', invalid='ignore'):
             t = (w[:, 0] * q[:, 1] - w[:, 1] * q[:, 0]) / den; u = (w[:, 0] * r[i, 1] - w[:, 1] * r[i, 0]) / den
-        out += [(a.q[::4][i] + t[j] * 4, b.q[::4][j] + u[j] * 4) for j in np.where((t >= 0) & (t < 1) & (u >= 0) & (u < 1))[0]]
+        out += [(a.q[ia][i] + t[j] * np.diff(a.q[ia])[i], b.q[ib][j] + u[j] * np.diff(b.q[ib])[j]) for j in np.where((t >= 0) & (t < 1) & (u >= 0) & (u < 1))[0]]
     return out
 
 
@@ -57,7 +69,7 @@ for i, a in enumerate(names):
     for b in names[:i]:
         for s, t in crossings(L[a], L[b]):
             p, q = L[a].f(s), L[b].f(t); dy = p[1] - q[1]
-            if min(s, L[a].len - s) < 8 and min(t, L[b].len - t) < 8: continue
+            if min(s, L[a].len - s) < 8 or min(t, L[b].len - t) < 8: continue            # ends are joined above
             if abs(dy) < 3:
                 m = (p + q) / 2; L[a].node(s, m); L[b].node(t, m); print(f'same level {a} x {b} ({m[0]:.0f},{m[2]:.0f}) dy {dy:.1f}')
             else: print(f'separated  {a} x {b} ({p[0]:.0f},{p[2]:.0f}) dy {dy:.1f}' + ('  TOO LOW, aim for 8 m or more' if abs(dy) < 8 else ''))

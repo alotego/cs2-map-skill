@@ -15,7 +15,7 @@ Objects ordered with `net`, `trees`, `outadd` appear a few frames later: wait a 
 | `prefabs` | writes `prefabs.tsv`: every road, track, line with width, slope limit, piece length |
 | `net FILE` | lay pieces: prefab, bezier a b c d (x y z each), elevation at start, middle, end (0 = on ground) |
 | `dumpnet FILE` | all nodes (N) and edges (E). Node: id, prefab, x y z, elevation, edges, OUT = outside connection |
-| `clearnet PART` | remove nets whose prefab name contains PART; `*` = everything |
+| `clearnet PART` | remove nets whose prefab name contains PART; `"*"` (quoted in the shell) = everything |
 | `roadnames FILE` | rows x z length name; the name covering most of a road wins |
 | `icons` | warning icons with positions, e.g. "Powerline Not Connected" |
 | `trees FILE`, `treesdel`, `treelist` | rows prefab x z rotation(rad) age(0-1); delete ALL free-standing trees; names |

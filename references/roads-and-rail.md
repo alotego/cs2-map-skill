@@ -2,6 +2,8 @@
 
 `scripts/roads.py LINES.json HEIGHTMAP.png OUT.tsv` makes the file for `net`, with shared nodes, level crossings, bridges and
 outside connections, and OUT_names.tsv for `roadnames`. It prints every crossing and the maximum slope: read that list against reality.
+It also warns about ends that stop just short of another road or of the map edge. Fix those in the data: a gap of a few metres looks
+joined in an overview picture but is a dead end in the game.
 
 ## Prefabs that worked (game 1.7.0; run `prefabs` for the current list)
 

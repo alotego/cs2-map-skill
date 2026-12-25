@@ -428,7 +428,7 @@ namespace CS2MapTool
         string SaveMap(string n)
         {
             if (n.Length == 0 || n.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return "ERROR bad name " + n;
-            if (!n.EndsWith("_work") && !n.EndsWith("_test")) foreach (var m0 in AllMaps()) if (m0.name == n) return "ERROR " + n + " exists; only *_work and *_test may be overwritten";
+            if (!n.EndsWith("_work") && !n.EndsWith("_test")) foreach (var m0 in AllMaps()) if (string.Equals(m0.name, n, StringComparison.OrdinalIgnoreCase)) return "ERROR " + n + " exists; only *_work and *_test may be overwritten";
             var db = Colossal.IO.AssetDatabase.AssetDatabase.user; var mp = World.GetOrCreateSystemManaged<Game.UI.Editor.MapPanelSystem>();
             _ = mp.SaveMap(n, Colossal.Hash128.Empty, null, db, Game.SceneFlow.SaveHelpers.GetAssetDataPath<Game.Assets.MapMetadata>(db, n), true, m => File.WriteAllText(FilePath("saved.txt"), n + " " + DateTime.Now.ToString("s")));
             return "saving " + n;

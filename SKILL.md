@@ -63,7 +63,7 @@ Changing a road usually means changing the ground. A safe order:
 
 1. Change the lines and heights in the data, build the new heightmap, compare it with the old one: only the intended area may differ.
 2. `send treesdel` (trees keep their old height otherwise), `send clearnet Road`, `clearnet Highway`, `clearnet "Train Track"`.
-   Leave power lines unless you have their data. `clearnet *` takes everything.
+   Leave power lines unless you have their data. `clearnet "*"` takes everything.
 3. `send worldmap PATH`, `send heightmap PATH`. Import after removing roads, since a removed road leaves its shape in the ground.
 4. `put` + `send net FILE`, `send roadnames FILE`, `trees FILE`.
 5. Measure water before and after on the same grid (`measure`); report the difference.
