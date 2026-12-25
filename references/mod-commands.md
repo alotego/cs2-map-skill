@@ -21,14 +21,16 @@ Objects ordered with `net`, `trees`, `outadd` appear a few frames later: wait a 
 | `trees FILE`, `treesdel`, `treelist` | rows prefab x z rotation(rad) age(0-1); delete ALL free-standing trees; names |
 | `cleartrees x0 z0 x1 z1 r` | remove trees within r m of a segment |
 | `waterdump` | sources: id, x y z, height, radius ... |
-| `wateradd x z h r` | new source, h = metres above the ground there. Copies an existing source: place one by hand first |
+| `wateradd x z h r` | new source, h = metres above the ground there; works on an empty map too |
 | `waterset x z h r`, `waterdel x z d` | change the source within 60 m; delete sources within d m |
+| `sealevel [M]` | read or set the sea level; saved with the map. The sea fills at once |
 | `waterreset` | empty all water, sources refill it |
 | `measure IN OUT` | rows x z -> x z ground waterdepth |
 | `flow IN OUT` | rows x z -> x z ground depth vx vz |
 | `fertility FILE`, `oreoil FILE` | 256 x 256 rows, south->north, west->east, two columns 0-10000 |
 | `resources`, `wind FILE` | totals in km2; wind at points |
 | `outlist`, `outprefabs`, `outadd FILE`, `outname FILE` | outside connection objects; rows prefab x z name, exactly on the edge |
+| `outdel NAME` | remove air connections with that name, `"*"` = all |
 | `starttilelist`, `starttiles FILE` | show; set exactly 9 rows x z of tile centres |
 | `prereqs` | which used prefabs need a DLC or other content |
 | `camera x y z zoom pitch yaw` | move; without arguments reports. Yaw 0 looks north |

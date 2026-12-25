@@ -13,9 +13,9 @@ python scripts/fetch_osm.py osm.json LAT LON           # roads, rail, water in g
 - **Check the height range against a known peak.** Scale tags lie: the GEDTM30 file declares 0.1 while its values are metres already
   (`fetch_dem.py` handles it; a file fetched another way will come out ten times too flat). A second source, `--surface`, should
   agree within some tens of metres.
-- **Sea, fjords and big lakes come out as a flat surface with no depth.** No elevation model here knows the bottom. Dig them: lower
-  everything inside the shoreline, gently from the shore. With `--lift 100` real sea level sits at 100 m in the game, so set the editor's
-  sea level to match, and dig below that. This has not been tried in the game; the one finished map is inland.
+- **Sea, fjords and big lakes come out as a flat surface with no depth.** No elevation model here knows the bottom. For sea use
+  `heightmap.py ... --sea 40`, then `send sealevel 100` (the same number as `--lift`): the sea fills itself, needs no sources and stays put.
+  Tried on a fjord. Lakes above sea level are dug and given sources as below.
 - Steep places (fjords, alps: half the map over 15 degrees) leave little to build on. Show the user the share printed by
   `heightmap.py` before going on, and suggest another cut or a flatter side valley.
 
@@ -24,7 +24,7 @@ python scripts/fetch_osm.py osm.json LAT LON           # roads, rail, water in g
   The difference between the two is a usable canopy height map for planting.
 - **Scale heights like widths.** 17 km squeezed into 14.3 km with real heights makes every hill 20 % steeper; people notice.
 - **Lift everything by about 100 m** so that dug lakes and rivers stay above sea level 0. A new map in the editor starts with
-  sea level 511.7: set it to 0 and apply.
+  sea level 511.7: `send sealevel 0`, or the value of `--lift` on a coast.
 - Height Scale 4096. A 16-bit PNG has to stay 16-bit; check dtype after saving.
 - Decide the cut before the details. Moving the centre later means redoing roads and water.
 
@@ -38,8 +38,9 @@ python scripts/fetch_osm.py osm.json LAT LON           # roads, rail, water in g
 
 ## Sources
 
-- The game stores an ABSOLUTE surface level per source, though the editor shows metres above ground. After a new heightmap the
-  number changes meaning; read `waterdump` and compare.
+- `height` in `waterdump`, `wateradd` and `waterset` is metres above the ground at the source. When a heightmap is imported the game
+  recalculates it so that the water SURFACE stays at the same absolute level, but never less than 1 m. Import a map 200 m lower and every
+  source becomes 200 m deep and floods everything. So place sources after the last import, or read `waterdump` and set them again.
 - Place sources with the simulation paused. Sources made by hand start at 10 m and flood the valley at once.
 - Lakes: a source in deep water, height = wanted level minus ground there; several (about every 700 m) in big lakes.
   A source on the shore sits too high and floods hectares.

@@ -133,6 +133,8 @@ namespace CS2MapTool
                 case "outname": return OutName(File.ReadAllLines(FilePath(a[1]), Encoding.UTF8));
                 case "starttiles": return StartTiles(File.ReadAllLines(FilePath(a[1])));
                 case "starttilelist": return StartTiles(null);
+                case "sealevel": if (a.Length > 1) water.SeaLevel = F(a[1]); return "sea level " + T(water.SeaLevel);
+                case "outdel": return a.Length > 1 && a[1].Length > 0 ? OutDel(a[1]) : "ERROR give a name as in outlist, or *";
                 case "wind": return Wind(File.ReadAllLines(FilePath(a[1])));
                 case "resources": return ResourceTotals();
                 case "cleartrees": return ClearTrees(F(a[1]), F(a[2]), F(a[3]), F(a[4]), F(a[5]));
@@ -216,6 +218,14 @@ namespace CS2MapTool
         }
 
         // row: x z (tile centre), exactly 9 rows; null = list only
+        // removes free outside connection objects (air); connections that belong to roads or rail have an owner and stay
+        string OutDel(string name)
+        {
+            var ns = World.GetOrCreateSystemManaged<Game.UI.NameSystem>(); var q = QUt(); int k = 0;
+            foreach (var e in q.ToEntityArray(Allocator.Temp)) { if (EntityManager.HasComponent<Owner>(e) || EntityManager.HasComponent<Node>(e)) continue; if (name != "*" && ns.GetRenderedLabelName(e) != name) continue; EntityManager.AddComponent<Deleted>(e); k++; }
+            q.Dispose(); return k + " connections removed";
+        }
+
         string StartTiles(string[] rows)
         {
             var st = World.GetOrCreateSystemManaged<Game.Areas.MapTileSystem>().GetStartTiles(); var q = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Game.Areas.MapTile>(), ComponentType.ReadOnly<Game.Areas.Geometry>(), ComponentType.Exclude<Deleted>(), ComponentType.Exclude<Temp>()); var es = q.ToEntityArray(Allocator.Temp); q.Dispose(); var s = new StringBuilder();
@@ -381,8 +391,10 @@ namespace CS2MapTool
         string WaterAdd(float x, float z, float h, float r)
         {
             var hd = terrain.GetHeightData(true); var p = new float3(x, 0, z); p.y = TerrainUtils.SampleHeight(ref hd, p);
-            var all = qWater.ToEntityArray(Allocator.Temp); if (all.Length == 0) return "ERROR no water source to copy: place one by hand first";
-            var e = EntityManager.Instantiate(all[0]); var w = EntityManager.GetComponentData<Game.Simulation.WaterSourceData>(e); w.m_Height = h; w.m_Radius = r; w.m_Polluted = 0; w.m_Id = water.GetNextSourceId(); EntityManager.SetComponentData(e, w);
+            var all = qWater.ToEntityArray(Allocator.Temp); Entity e;
+            if (all.Length > 0) e = EntityManager.Instantiate(all[0]);
+            else { e = EntityManager.CreateEntity(typeof(Game.Simulation.WaterSourceData), typeof(Game.Objects.Transform)); EntityManager.SetComponentData(e, new Game.Simulation.WaterSourceData { m_Modifier = 1f }); EntityManager.SetComponentData(e, new Game.Objects.Transform { m_Rotation = quaternion.identity }); }
+            var w = EntityManager.GetComponentData<Game.Simulation.WaterSourceData>(e); w.m_Height = h; w.m_Radius = r; w.m_Polluted = 0; w.m_Id = water.GetNextSourceId(); EntityManager.SetComponentData(e, w);
             var t = EntityManager.GetComponentData<Game.Objects.Transform>(e); t.m_Position = p; EntityManager.SetComponentData(e, t);
             EntityManager.AddComponent<Created>(e); EntityManager.AddComponent<Updated>(e); return "new " + w.m_Id + " " + T(p);
         }

@@ -43,6 +43,9 @@ For the same reason, close that process afterwards instead of handing it to the 
 
 ## Order of work for a new map
 
+`start` opens the editor with an empty flat map: no `load` needed. Import `worldmap` and `heightmap`, set `sealevel`, and `save NAME_work`.
+Name, description, theme, climate, start camera and thumbnail are set by hand in the editor at the end.
+
 Each step rests on the one before, so finish and check one before the next. Read the reference when you get there.
 
 | Step | Read |

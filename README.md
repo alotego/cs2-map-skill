@@ -17,7 +17,7 @@ Written for game version 1.7.0. Rebuild the mod after each game update.
 ## Status
 
 Tested in game version 1.7.0 on 2026-12-25 on a copy of a finished map: load, save, overwrite guard, net, names, trees, clearnet, water sources,
-measure, flow, screenshots, a test game with trains, uninstall. Not tested in this English version: height imports, fertility, ore and oil,
-start tiles, air connections and `start --no-mods`. The code behind them is the same as in the mod that built the original map.
+measure, flow, screenshots, a test game with trains, uninstall. Also a new map from the empty editor: height imports, sea level, water source,
+resources, start tiles, air connections, save, reload. Untested: a long game on a coast.
 Elevation and OpenStreetMap download is tested for Sweden, Norway and New Zealand, outside the game.
 The cases in `evals/` have not been run.
