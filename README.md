@@ -1,33 +1,76 @@
 # cs2-map-skill
 
-A Claude skill for making and repairing maps in Cities: Skylines II, with a small mod that lets Claude work in the map editor
-without mouse or screen control.
+A skill for Claude Code that makes, repairs and checks maps for Cities: Skylines II, also of real places. You describe the map; Claude fetches elevation and OpenStreetMap data,
+shapes the ground, lays roads and rail, places water and forest, looks at the result in the game's editor and tests it. A small mod carries out Claude's commands in the editor.
+
+Ask for things like:
+
+- "Make a Cities Skylines 2 map of the area around Voss in Norway."
+- "One of the rivers on my map starts in the middle of a field. Fix it."
+- "The ramps at this interchange lie on top of each other. Can you repair my map?"
+- "My game crashed while I tested my map. Is it the map?"
+
+## Get started
+
+You need Windows, the game on Steam, [Claude Code](https://claude.com/claude-code), git, a .NET SDK and Python 3.
+
+```powershell
+git clone https://github.com/alotego/cs2-map-skill.git "$env:USERPROFILE\.claude\skills\cs2-map"
+pip install numpy scipy pillow rasterio pyproj
+python "$env:USERPROFILE\.claude\skills\cs2-map\scripts\cs2map.py" doctor
+```
+
+`doctor` lists what is missing. If it cannot find the game or the SDK, copy `cs2map.example.json` to `cs2map.local.json` and write the paths there.
+Then start Claude Code and ask. Claude builds and installs the mod itself.
+
+Good to know before you begin:
+
+- The game takes over the screen while Claude works in it. Claude should ask first.
+- Choose an empty playset in the Paradox launcher while a map is being made, and switch back before you open your own city.
+- Claude works on a copy of your map. Cities you already play keep their old map: changes show in a new game.
+- The last save is made without mods and needs screen control (computer use) in Claude. Without it you do some clicks yourself, with guidance.
+- Large interchanges come out simplified. Claude should list what is left to fix by hand.
+- Written for game version 1.7.0. The mod must be rebuilt after each game update.
+
+To remove the mod: `cs2map.py uninstall`. It deletes the mod's own folders, not your maps.
+
+## What is here
 
 - `SKILL.md`, `references/` - how to work, and what went wrong before
 - `mod/CS2MapTool.cs` - the editor mod. It only acts on commands written to its folder in the game's `ModsData`
-- `scripts/` - `cs2map.py` (build, install, start, drive the game), `fetch_dem.py`, `fetch_osm.py`, `heightmap.py`, `roads.py`,
-  `check_paper.py` (the whole road net before the game), `draw_areas.py` (its findings as pictures), `check_net.py` (the net in the running game),
-  `check_map.py` (a saved map file, against an earlier version)
-- `examples/bollebygd/` - the scripts of a finished real map, for reading; comments in Swedish
-- `examples/panama/` - road scripts of a city with complex interchanges, for reading
+- `scripts/`
+  - `cs2map.py` - build, install, start and drive the game
+  - `fetch_dem.py`, `fetch_osm.py`, `heightmap.py`, `roads.py` - from real data to files for the game
+  - `check_rivers.py` - does every river begin and end somewhere; `check_paper.py`, `draw_areas.py` - the road net on paper, and pictures of its problems
+  - `check_net.py` - the net in the running game; `check_map.py` - a saved map file, against an earlier version
+- `examples/` - scripts of two finished maps, for reading: [bollebygd](examples/bollebygd/README.md) (countryside), [panama](examples/panama/README.md) (complex interchanges)
 - `evals/` - test cases for the skill
 
-Needs Windows, the game on Steam, a .NET SDK and Python 3 with numpy, scipy, pillow (plus rasterio and pyproj for real places).
-Copy `cs2map.example.json` to `cs2map.local.json` if the game or the SDK is not found, then run `python scripts/cs2map.py doctor`.
+## What has been tested
 
-Written for game version 1.7.0. Rebuild the mod after each game update.
+On one computer, with game version 1.7.0, December 2026.
 
-## Status
+| Tested in the game | Not tested |
+|---|---|
+| Building, installing and removing the mod; load, save and all editor commands | Other game versions, the game from other stores |
+| A real countryside map and a real city, finished and saved without mods | Long games: no city has been played for years on them |
+| A new map from the empty editor, with sea | A long game on a coast |
+| Short test games with traffic, trains and water | |
+| New river pieces added to a finished map | |
+| | `start` with the warning about mods and the longer wait: only parts of it, outside the game |
+| | the new names of the tool's work files, used by `trees`, `shots`, `trains` and `check_net.py` |
 
-Tested in game version 1.7.0 on 2026-12-25 on a copy of a finished map: load, save, overwrite guard, net, names, trees, clearnet, water sources,
-measure, flow, screenshots, a test game with trains, uninstall. Also a new map from the empty editor: height imports, sea level, water source,
-resources, start tiles, air connections, save, reload. Untested: a long game on a coast.
-Elevation and OpenStreetMap download is tested for Sweden, Norway and New Zealand, outside the game.
-A map of Panama City was made with the skill on 2026-12-25 and 26. What it taught is in `references/interchanges.md`. Bridge joints clear of roads below were seen in
-the game there. `check_paper.py`, `draw_areas.py` and the new `roads.py` are tested on that map's data and a small made-up net, outside the game.
-Not tested: the wider OpenStreetMap download, other cities, long games on such a map.
-Seen in the game on 2026-12-26: ramps repaired with `steepen`, and `trains` noticing a game paused by a milestone window.
-The repaired map then replaced the finished one, saved in the editor without mods, checked with a new game: trees, water, camera and warnings as expected.
-Maps made with an earlier `roads.py` may have pillars in roads under bridges.
-The cases in `evals/` were run on 2026-12-26, three times each with and without the skill, without shell access or the game: all pass with the skill. Without it the river and
-bridge cases fail. The crash case passes either way, so it does not show that the skill helps there. They test advice, not map building.
+Outside the game: elevation and OpenStreetMap download for Sweden, Norway and New Zealand, and a wider download for Panama. `check_rivers.py` on one real map, where it finds the three
+faults known there, on fresh data for a place in Norway, and on a small made-up map. `check_paper.py` and `draw_areas.py` on one real city.
+
+The cases in `evals/` were run on 2026-12-26, before the latest changes, three times each with and without the skill and without the game. All pass with the skill. Without it the river and bridge
+cases fail; the crash case passes either way, so it does not show that the skill helps there.
+
+## Sources
+
+Maps made with this use data from OpenStreetMap contributors (ODbL) and elevation from GEDTM30 (CC BY 4.0) or Copernicus. Credit them when you publish a map.
+
+## License
+
+[MIT](LICENSE). The coordinates and names in `examples/panama/rattningar.json` come from OpenStreetMap and follow the ODbL instead.
+Not affiliated with Colossal Order or Paradox Interactive.

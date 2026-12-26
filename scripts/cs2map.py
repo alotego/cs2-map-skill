@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Drive the Cities: Skylines II map editor from the command line through the CS2MapTool mod.
 
-  doctor                     show paths, tools, running game, enabled mods
+  doctor                     show paths, tools, Python packages, running game, enabled mods, and what is missing
   build | install | uninstall   compile the mod / put it in the game / remove it and its data folder
-  start [--no-mods] [--menu]    start the game without the launcher (editor unless --menu) and wait until ready
-  stop                       stop the game, only if this tool started it
+  start [--no-mods] [--menu] [--wait S]   start the game without the launcher (editor unless --menu) and wait until ready, at most S seconds (420)
+  stop                       stop the game by force, only if this tool started it. Tell the user first: it looks like a crash
   send CMD [ARG ...]         one mod command;  send -  reads tab separated rows from stdin
   load MAP | newgame MAP     load a map in the editor / start a throwaway test game, wait until loaded
   save MAP                   save the loaded map (existing maps: only *_work and *_test)
@@ -14,9 +14,10 @@
   trains [SECONDS]           log trains in the running game, report direction of each
   backup MAP DIR             copy a map out of the game and verify the copy
 
+Its own work files in the mod's data folder begin with "tool_"; begin yours with the map's name, since the folder is shared by all maps.
 Settings: cs2map.local.json beside the skill's SKILL.md, or environment CS2_GAME_DIR / CS2_DOTNET_ROOT / CS2_DATA_DIR.
 """
-import glob, hashlib, json, os, re, shutil, subprocess, sys, time
+import glob, hashlib, importlib.util, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,6 +27,7 @@ DATA = Path(os.environ.get('CS2_DATA_DIR') or cfg.get('data_dir') or Path.home()
 BOX = DATA / 'ModsData' / 'CS2MapTool'
 MOD = DATA / 'Mods' / 'CS2MapTool'
 BUILD = ROOT / 'build'
+MINE = 'tool_'
 PIDFILE = BUILD / 'game.pid'
 
 
@@ -60,7 +62,7 @@ def dotnet():
 
 
 def pids():
-    out = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq Cities2.exe', '/FO', 'CSV', '/NH'], capture_output=True, text=True).stdout
+    out = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq Cities2.exe', '/FO', 'CSV', '/NH'], capture_output=True).stdout.decode('utf-8', 'replace')   # the memory column is in the console's code page
     return [int(m) for m in re.findall(r'"Cities2\.exe","(\d+)"', out, re.I)]
 
 
@@ -114,13 +116,27 @@ def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+def playset(since=0):
+    """(name, [mods]) of the launcher's playset in the last run, None if modding was off or the log is older than `since`."""
+    f = DATA / 'Logs/Modding.log'
+    if not f.exists() or f.stat().st_mtime < since:
+        return None
+    m = re.search(r'=+ Active Playset =+\n(.*?)\n=+ Enabled Mods =+\n(.*?)(?:\n\[|\Z)', log('Modding.log'), re.S)
+    return m and (m[1].strip(), [l.strip(' \t-') for l in m[2].splitlines() if l.strip() and l.strip() != '(none)'])
+
+
 def doctor():
-    print('skill     ', ROOT); print('game data ', DATA, 'ok' if DATA.exists() else 'MISSING')
-    print('game      ', game_dir()); print('csc       ', dotnet()[1])
-    print('mod built ', (BUILD / 'CS2MapTool.dll').exists(), ' installed', (MOD / 'CS2MapTool.dll').exists())
-    print('running   ', pids() or 'no'); print('maps      ', ', '.join(maps()) or '-')
-    m = re.search(r'=+ Enabled Mods =+\n(.*?)\n\[', log('Modding.log'), re.S)
-    print('playset mods in last run:', ' '.join(m[1].split()) if m else 'modding disabled or unknown')
+    def show(name, f):                  # one missing thing must not hide the rest
+        try:
+            print(f'{name:10s}', f())
+        except (SystemExit, OSError) as e:
+            print(f'{name:10s}', 'MISSING', str(e).removeprefix('ERROR '))
+    show('skill', lambda: ROOT); show('game data', lambda: f'{DATA} ' + ('ok' if DATA.exists() else 'MISSING: start the game once, or set data_dir'))
+    show('game', game_dir); show('csc', lambda: dotnet()[1])
+    show('python', lambda: ', '.join(m + ('' if importlib.util.find_spec(m) else ' MISSING') for m in ('numpy', 'scipy', 'PIL', 'rasterio', 'pyproj')) + '  (the last two only for real places)')
+    show('mod', lambda: f'built {(BUILD / "CS2MapTool.dll").exists()}, installed {(MOD / "CS2MapTool.dll").exists()}')
+    show('running', lambda: pids() or 'no'); show('maps', lambda: ', '.join(maps()) or '-'); p = playset()
+    print('playset in last run:', f'{p[0]}, {len(p[1])} mods' + (': ' + '; '.join(p[1]) if p[1] else '') if p else 'modding disabled or unknown')
 
 
 def build():
@@ -128,8 +144,8 @@ def build():
     skip = lambda n: 'Native' in n or n == 'cohtml.Net.dll' or n.endswith('.dll.dll')
     (BUILD / 'ref.rsp').write_text('\n'.join(f'-r:"{d}"' for d in sorted(man.glob('*.dll')) if not skip(d.name)), encoding='utf-8')
     r = subprocess.run([exe, csc, '-nologo', '-noconfig', '-nostdlib', '-target:library', '-optimize+', '-unsafe', '-langversion:latest', '-nowarn:CS1701,CS1702',
-                        f'-out:{BUILD / "CS2MapTool.dll"}', f'@{BUILD / "ref.rsp"}', str(ROOT / 'mod/CS2MapTool.cs')], capture_output=True, text=True)
-    err = [l for l in (r.stdout + r.stderr).splitlines() if 'error' in l.lower()]
+                        f'-out:{BUILD / "CS2MapTool.dll"}', f'@{BUILD / "ref.rsp"}', str(ROOT / 'mod/CS2MapTool.cs')], capture_output=True)
+    err = [l for l in (r.stdout + r.stderr).decode('utf-8', 'replace').splitlines() if 'error' in l.lower()]
     print('\n'.join(err) or f'built {BUILD / "CS2MapTool.dll"}'); sys.exit(r.returncode)
 
 
@@ -153,18 +169,21 @@ def uninstall():
 def start(args):
     if pids():
         die(f'the game is already running {pids()}')
-    nomods = '--no-mods' in args; g = game_dir(); (BOX / 'start.txt').unlink(missing_ok=True); t0 = time.time()
+    wait = float(args[args.index('--wait') + 1]) if '--wait' in args else 420; nomods = '--no-mods' in args; g = game_dir(); (BOX / 'start.txt').unlink(missing_ok=True); t0 = time.time()
     a = ['--developerMode'] + ([] if '--menu' in args else ['--startEditor']) + (['--disableModding'] if nomods else [])
     p = subprocess.Popen([str(g / 'Cities2.exe')] + a, cwd=g, env={**os.environ, 'SteamAppId': '949230', 'SteamGameId': '949230'},
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x208)
     BUILD.mkdir(exist_ok=True); PIDFILE.write_text(str(p.pid)); f = DATA / 'Logs/SceneFlow.log'
-    while time.time() - t0 < 240:
+    while time.time() - t0 < wait:
         if p.poll() is not None:
             die('the game closed itself; is Steam running and signed in?')
         if f.exists() and f.stat().st_mtime > t0 and 'GameManager initialized' in log('SceneFlow.log') and (nomods or not MOD.exists() or (BOX / 'start.txt').exists()):
-            print(f'ready after {time.time() - t0:.0f} s, pid {p.pid}'); return doctor()
+            print(f'ready after {time.time() - t0:.0f} s, pid {p.pid}'); q = None if nomods else playset(t0)
+            if q and q[1]:
+                print(f'WARNING playset "{q[0]}" loaded {len(q[1])} mods. They can change water, traffic and saved maps, and slow the start. Ask the user to choose an empty playset in the launcher, then stop and start again')
+            return doctor()
         time.sleep(1)
-    die('not ready after 240 s')
+    die(f'not ready after {wait:.0f} s. It may still be loading, slowly with many mods: read SceneFlow.log and Modding.log. `stop` closes it')
 
 
 def stop():
@@ -187,7 +206,7 @@ def save(name):
 
 
 def trees(path):
-    n = sum(1 for l in open(path, encoding='utf-8') if l.strip()); shutil.copy2(path, BOX / 'trees.tsv'); print(checked('trees\ttrees.tsv')); end = time.time() + 300; last = -1
+    n = sum(1 for l in open(path, encoding='utf-8') if l.strip()); shutil.copy2(path, BOX / (MINE + 'trees.tsv')); print(checked(f'trees\t{MINE}trees.tsv')); end = time.time() + 300; last = -1
     while time.time() < end:            # the queue empties before the last trees exist: wait until the count stands still
         time.sleep(2); s = checked('status', 60); q, have = (int(x) for x in re.search(r'queued (\d+).*in map (\d+)', s).groups())
         if q == 0 and have == last:
@@ -199,13 +218,13 @@ def trees(path):
 def shots(views, out):
     from PIL import Image, ImageDraw
     rows = [r.split() for r in open(views, encoding='utf-8') if len(r.split()) >= 6]
-    pts = ''.join(f'{r[1]}\t{r[2]}\n' for r in rows); (BOX / 'shot_pts.tsv').write_text(pts); checked('measure\tshot_pts.tsv\tshot_y.tsv')
-    y = [float(l.split('\t')[2]) for l in (BOX / 'shot_y.tsv').read_text().splitlines()]
-    names = [f'shot{i:03d}.png' for i in range(len(rows))]
+    pts = ''.join(f'{r[1]}\t{r[2]}\n' for r in rows); (BOX / (MINE + 'shot_pts.tsv')).write_text(pts); checked(f'measure\t{MINE}shot_pts.tsv\t{MINE}shot_y.tsv')
+    y = [float(l.split('\t')[2]) for l in (BOX / (MINE + 'shot_y.tsv')).read_text().splitlines()]
+    names = [f'{MINE}shot{i:03d}.png' for i in range(len(rows))]
     for n in names:
         (BOX / n).unlink(missing_ok=True)
-    (BOX / 'tour.tsv').write_text(''.join('\t'.join([n, r[1], str(h), *r[2:6], '1.6']) + '\n' for n, r, h in zip(names, rows, y)))
-    checked('tour\ttour.tsv'); end = time.time() + 30 + 4 * len(rows)
+    (BOX / (MINE + 'tour.tsv')).write_text(''.join('\t'.join([n, r[1], str(h), *r[2:6], '1.6']) + '\n' for n, r, h in zip(names, rows, y)))
+    checked(f'tour\t{MINE}tour.tsv'); end = time.time() + 30 + 4 * len(rows)
     while not all((BOX / n).exists() for n in names):
         if time.time() > end:
             die('screenshots missing; is the game window minimised?')
@@ -219,9 +238,9 @@ def shots(views, out):
 
 
 def trains(seconds):
-    f = BOX / 'trains.tsv'; f.unlink(missing_ok=True); checked('sim\t4'); end = time.time() + seconds; frames = []
+    f = BOX / (MINE + 'trains.tsv'); f.unlink(missing_ok=True); checked('sim\t4'); end = time.time() + seconds; frames = []
     while time.time() < end:
-        s = checked('trains\ttrains.tsv').splitlines()[1]; frames += re.findall(r'frame (\d+)', s); print(s); time.sleep(2)
+        s = checked(f'trains\t{MINE}trains.tsv').splitlines()[1]; frames += re.findall(r'frame (\d+)', s); print(s); time.sleep(2)
     checked('sim\t0'); T = {}
     if len(frames) > 1 and len(set(frames)) == 1:
         die('the game stood still the whole time, so this says nothing about traffic. A message window such as "Milestone unlocked" pauses it: close it and run trains again, or run newgame again')

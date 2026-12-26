@@ -4,14 +4,22 @@
 
 Without the launcher: `Cities2.exe --developerMode --startEditor` with `SteamAppId=949230` and `SteamGameId=949230` in the environment and Steam running.
 `cs2map.py start` does this. `--no-mods` adds `--disableModding`; `--menu` leaves out the editor.
-Started like this no playset is active, so the user's mods stay off. `doctor` shows what was loaded.
+**Do not assume that the user's mods are off.** The playset last chosen in the launcher can load anyway: once all of its some 45 mods did, among them one that changes water.
+`start` warns, and `doctor` shows what was loaded in the last run. Ask the user to choose an empty playset in the Paradox launcher; the game then also starts much faster. Afterwards
+remind them to switch back **before they open a saved city that needs those mods**.
+- `--disableModding` (`--no-mods`) turns off everything, the helper mod too: no commands work then.
+- `--disablePdxSdk` crashes the game at start (1.7.0). Do not use it to get rid of mods.
 
 ## Final save: Claude does all of it
 
 The finished map is saved from an editor started with `--no-mods`, so that no mod leaves traces in it, and because the mod's `savemap` writes area, connections and
 resources as zero in the map's metadata. The mod is then not there, so this takes screen control (computer-use). **Claude does every step.** The user only gives
 permission: to start the game in full screen, access to `Cities2.exe`, and control of the screen. Never hand over a list of clicks, and never ask the user to load, fill in,
-pick or save anything. If access is refused or the tool is missing, say so and ask how the user wants to go on.
+pick or save anything.
+
+**Only if screen control is missing or refused**, say so and let the user choose. Either they do the steps themselves: go through the table with them one row at a time, say what they
+should see, and check the file afterwards with `check_map.py`. Or they keep the map saved by the mod: it can be played, but it is not fit for publishing.
+
 
 1. Make the pictures (preview 16:9, thumbnail square; `examples/panama/images.py` draws them from the map's data) and write name and description.
    Put the pictures in the game's `Screenshots` folder BEFORE starting.

@@ -9,7 +9,9 @@
 | Whole computer froze or restarted | Windows event log (bugcheck, Kernel-Power 41), graphics driver; not the map |
 | Crash in `lib_burst_generated.dll` | a job in the game's own code got bad data. Often a mod that replaces game systems; the stack rarely names it |
 | "playset configuration files are invalid" | zero-filled json in the game's `.cache/Mods` after a hard crash. Move them away, do not edit |
-| Game closes at once when started directly | Steam not running or not signed in |
+| Game closes at once when started directly | Steam not running or not signed in, or `--disablePdxSdk` was used |
+| Crash window just after Claude stopped the game | the forced stop itself. Compare the time with `stop`; still read the crash log before saying so |
+| Slow start, "not ready", or water unlike the last time | the user's playset was loaded: `doctor` lists it. See "Starting" in [editor-and-release.md](editor-and-release.md) |
 | `INCORRECT_HEIGHTMAP` | not 4096 x 4096 or not 16-bit |
 | No reply from the mod | wrong start flags, game loading, or the dll built for an older game version: rebuild |
 

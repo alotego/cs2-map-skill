@@ -3,6 +3,7 @@
 `cs2map.py send CMD ARG ...`, or many rows at once: `printf 'sim\t0\nstatus\n' | cs2map.py send -`.
 Rows run in order in one frame and stop at the first exception. Files are names inside the mod's data folder
 (`cs2map.py put`), except for the two height commands, which take a full path. Tab separated, decimal point, UTF-8.
+That folder is shared by all maps: begin your file names with the map's name. Names beginning with `tool_` belong to `cs2map.py`, and `prefabs.tsv` to the mod.
 Objects ordered with `net`, `trees`, `outadd` appear a few frames later: wait a few seconds before `dumpnet`.
 
 | Command | Does |
