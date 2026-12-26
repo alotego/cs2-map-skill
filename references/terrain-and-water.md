@@ -36,6 +36,7 @@ python scripts/fetch_osm.py osm.json LAT LON           # roads, rail, water, coa
 - **Every river must begin somewhere:** at the map edge, in a lake, in another river, or in a spring the user knows about. Otherwise it starts as a full-width river in
   the middle of a field. Everything measured in the game looks right, so nobody sees it until someone plays there. Run this on the lines before digging:
   `python scripts/check_rivers.py rivers.json osm.json --heightmap heightmap.png`, where rivers.json is `{"name": [[x, z], ...]}`, listed downstream.
+  **Put every river of the map in the file, not only the one the user saw,** and tell the user so. Rivers chosen the same way have the same fault: one report turned out to be three rivers.
 - **Follow a river upstream by shared points, never by name.** The next piece can be spelled differently, or have no name at all. An area tagged as a lake can be a wide
   piece of the river itself. The script does this and prints where the river really comes from.
 - **Compare OpenStreetMap with the ground before digging there.** A stream may be drawn straight over a ridge. If the way has to be cut more than about 8 m deep, look at a

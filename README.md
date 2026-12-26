@@ -62,8 +62,18 @@ On one computer, with game version 1.7.0, December 2026.
 Outside the game: elevation and OpenStreetMap download for Sweden, Norway and New Zealand, and a wider download for Panama. `check_rivers.py` on one real map, where it finds the three
 faults known there, on fresh data for a place in Norway, and on a small made-up map. `check_paper.py` and `draw_areas.py` on one real city.
 
-The cases in `evals/` were run on 2026-12-26, before the latest changes, three times each with and without the skill and without the game. All pass with the skill. Without it the river and bridge
-cases fail; the crash case passes either way, so it does not show that the skill helps there.
+The cases in `evals/` ask Claude for advice, with and without the skill and without the game; another Claude model judges the answers. They do not test map building. Answers that met every point,
+2026-12-27:
+
+| Case | With the skill | Without |
+|---|---|---|
+| `river-flows-backwards` | 3 of 3 | 0 of 3 |
+| `rail-crossing-bridge` | 3 of 3 | 0 of 3 |
+| `river-from-nowhere` | 5 of 5 | 0 of 5 |
+| `crash-with-mods` | 3 of 3 | 2 of 3 |
+
+`river-from-nowhere` first gave 1 of 3 with the skill: the answers forgot to have the other rivers checked. The skill was made clearer on that point and only this case was run again.
+The crash case is nearly as good without the skill, so it does not show that the skill helps there.
 
 ## Sources
 
