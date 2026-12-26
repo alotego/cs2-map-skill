@@ -29,4 +29,5 @@ Not tested: the wider OpenStreetMap download, other cities, long games on such a
 Seen in the game on 2026-12-26: ramps repaired with `steepen`, and `trains` noticing a game paused by a milestone window.
 The repaired map then replaced the finished one, saved in the editor without mods, checked with a new game: trees, water, camera and warnings as expected.
 Maps made with an earlier `roads.py` may have pillars in roads under bridges.
-The cases in `evals/` have not been run.
+The cases in `evals/` were run on 2026-12-26, three times each with and without the skill, without shell access or the game: all pass with the skill. Without it the river and
+bridge cases fail. The crash case passes either way, so it does not show that the skill helps there. They test advice, not map building.

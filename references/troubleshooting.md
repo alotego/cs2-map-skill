@@ -5,7 +5,7 @@
 
 | Sign | Look at |
 |---|---|
-| Only the game window vanished | `%TEMP%/Colossal Order/Cities Skylines II/Crashes`, `Logs/SceneFlow.log`, `Logs/Modding.log`, the mods' own logs |
+| Only the game window vanished | `%TEMP%/Colossal Order/Cities Skylines II/Crashes`, `Player.log` (after a restart `Player-prev.log`), `Logs/SceneFlow.log`, `Logs/Modding.log`, the mods' own logs |
 | Whole computer froze or restarted | Windows event log (bugcheck, Kernel-Power 41), graphics driver; not the map |
 | Crash in `lib_burst_generated.dll` | a job in the game's own code got bad data. Often a mod that replaces game systems; the stack rarely names it |
 | "playset configuration files are invalid" | zero-filled json in the game's `.cache/Mods` after a hard crash. Move them away, do not edit |
