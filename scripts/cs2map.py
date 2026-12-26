@@ -219,10 +219,14 @@ def shots(views, out):
 
 
 def trains(seconds):
-    f = BOX / 'trains.tsv'; f.unlink(missing_ok=True); checked('sim\t4'); end = time.time() + seconds
+    f = BOX / 'trains.tsv'; f.unlink(missing_ok=True); checked('sim\t4'); end = time.time() + seconds; frames = []
     while time.time() < end:
-        print(checked('trains\ttrains.tsv').splitlines()[1]); time.sleep(2)
+        s = checked('trains\ttrains.tsv').splitlines()[1]; frames += re.findall(r'frame (\d+)', s); print(s); time.sleep(2)
     checked('sim\t0'); T = {}
+    if len(frames) > 1 and len(set(frames)) == 1:
+        die('the game stood still the whole time, so this says nothing about traffic. A message window such as "Milestone unlocked" pauses it: close it and run trains again, or run newgame again')
+    if not f.exists():
+        return print('0 trains')
     for r in open(f, encoding='utf-8-sig'):
         c = r.split('\t')
         if c[1] == c[2]:

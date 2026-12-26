@@ -7,7 +7,7 @@ Same LAT LON and `--extent` for all three, anywhere on earth:
 ```
 python scripts/fetch_dem.py dem.tif LAT LON            # ground, GEDTM30; --surface for Copernicus with tree tops
 python scripts/heightmap.py dem.tif out LAT LON        # heightmap.png and worldmap.png
-python scripts/fetch_osm.py osm.json LAT LON           # roads, rail, water in game metres
+python scripts/fetch_osm.py osm.json LAT LON           # roads, rail, water, coastline in game metres
 ```
 
 - **Check the height range against a known peak.** Scale tags lie: the GEDTM30 file declares 0.1 while its values are metres already
@@ -49,7 +49,7 @@ python scripts/fetch_osm.py osm.json LAT LON           # roads, rail, water in g
   water runs in from both sides. Compute a level that always falls (bed + 2 to 3.7 m) and place sources closer where the fall is small.
   Measure with `flow` across the river and take the depth-weighted speed along the line.
 - Fill with `watersim 64` and `sim 1`, then check: share of each lake filled, level against the target, water outside the mask,
-  dry stretches, direction. Save with the water in place; a player who starts with empty rivers waits a long time.
+  dry stretches, direction. Water can look missing in low views right after an import although `measure` is right: reload the map before searching for a fault. Save with the water in place; a player who starts with empty rivers waits a long time.
 
 ## Shaping the ground to roads
 

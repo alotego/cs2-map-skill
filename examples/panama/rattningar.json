@@ -1,0 +1,1155 @@
+{
+ "led": [
+  {
+   "do": "drop",
+   "name": "Avenida Israel",
+   "near": [
+    3059,
+    2962
+   ],
+   "within": 40,
+   "varfor": "parallell stump mitt i trafikplatsen"
+  },
+  {
+   "do": "path",
+   "name": "Avenida Israel",
+   "near": [
+    2499,
+    2834
+   ],
+   "from": [
+    2785,
+    2868
+   ],
+   "to": [
+    3219,
+    3068
+   ],
+   "via": [
+    [
+     2850,
+     2868
+    ],
+    [
+     2943,
+     2898
+    ],
+    [
+     3045,
+     2937
+    ],
+    [
+     3138,
+     2996
+    ],
+    [
+     3198,
+     3045
+    ],
+    [
+     3214,
+     3094
+    ]
+   ],
+   "new_end": true,
+   "varfor": "använd den norra körbanans läge, den södra går in i motorvägen"
+  },
+  {
+   "do": "drop",
+   "near": [
+    -634,
+    -269
+   ],
+   "varfor": "rondell som blev en slinga"
+  },
+  {
+   "do": "drop",
+   "name": "Panamá Pacífico",
+   "near": [
+    -6125,
+    -888
+   ],
+   "varfor": "rest av rondell"
+  },
+  {
+   "do": "drop",
+   "name": "Panamá Pacífico",
+   "near": [
+    -6097,
+    -1004
+   ],
+   "varfor": "rest av rondell"
+  },
+  {
+   "do": "path",
+   "name": "Transístmica",
+   "near": [
+    -1261,
+    722
+   ],
+   "from": [
+    -1334,
+    644
+   ],
+   "to": [
+    -1297,
+    683
+   ],
+   "via": [
+    [
+     -1423,
+     556
+    ],
+    [
+     -1360,
+     620
+    ]
+   ],
+   "new_start": true,
+   "varfor": "gatan ska rakt fram till Omar Torrijos, inte svänga till grannen"
+  },
+  {
+   "do": "beside",
+   "name": "Avenida Balboa",
+   "near": [
+    1010,
+    1586
+   ],
+   "along": {
+    "name": "",
+    "near": [
+     1206,
+     1576
+    ]
+   },
+   "from": [
+    1110,
+    1562
+   ],
+   "to": [
+    1345,
+    1640
+   ],
+   "left": 24,
+   "leave": [
+    1000,
+    1587
+   ],
+   "rejoin": [
+    1294,
+    1553
+   ],
+   "open": true,
+   "varfor": "gatan ligger under motorvägen i verkligheten"
+  },
+  {
+   "do": "beside",
+   "name": "Avenida Israel",
+   "near": [
+    1561,
+    2279
+   ],
+   "along": {
+    "name": "",
+    "near": [
+     1384,
+     1751
+    ]
+   },
+   "from": [
+    1345,
+    1640
+   ],
+   "to": [
+    1352,
+    2094
+   ],
+   "left": 24,
+   "leave": [
+    1290,
+    1557
+   ],
+   "rejoin": [
+    1561,
+    2279
+   ],
+   "open": true,
+   "varfor": "samma"
+  },
+  {
+   "do": "cut",
+   "name": "Panamericana",
+   "near": [
+    -5559,
+    -1133
+   ],
+   "near_end": [
+    -5672,
+    -1031
+   ],
+   "end": -1,
+   "varfor": "leden ska sluta där motorvägen börjar"
+  },
+  {
+   "do": "join",
+   "name": "Omar Torrijos",
+   "near": [
+    -2100,
+    600
+   ],
+   "through": [
+    [
+     -1900,
+     610
+    ],
+    [
+     -2320,
+     545
+    ]
+   ],
+   "with": {
+    "name": "Omar Torrijos",
+    "near": [
+     -2650,
+     375
+    ]
+   },
+   "varfor": "A: genomgående väg under bron"
+  },
+  {
+   "do": "join",
+   "name": "Ricardo Joaquín Alfaro",
+   "near": [
+    -380,
+    3080
+   ],
+   "with": {
+    "name": "Espinosa Batista",
+    "near": [
+     -200,
+     2740
+    ]
+   },
+   "varfor": "H: genomgående väg under bron"
+  },
+  {
+   "do": "path",
+   "name": "",
+   "near": [
+    -380,
+    3080
+   ],
+   "through": [
+    [
+     -380,
+     3080
+    ],
+    [
+     -200,
+     2740
+    ]
+   ],
+   "from": [
+    -372,
+    3055
+   ],
+   "to": [
+    -215,
+    2770
+   ],
+   "via": [
+    [
+     -340,
+     2997
+    ],
+    [
+     -296,
+     2917
+    ],
+    [
+     -252,
+     2837
+    ]
+   ],
+   "varfor": "H: rak genom korsningen"
+  },
+  {
+   "do": "path",
+   "name": "Vía Centenario",
+   "near": [
+    0,
+    6830
+   ],
+   "from": [
+    230,
+    6540
+   ],
+   "to": [
+    295,
+    6459
+   ],
+   "new_end": true,
+   "via": [
+    [
+     290,
+     6468
+    ],
+    [
+     380,
+     6365
+    ],
+    [
+     460,
+     6299
+    ],
+    [
+     557,
+     6222
+    ],
+    [
+     654,
+     6144
+    ],
+    [
+     702,
+     6105
+    ],
+    [
+     733,
+     6053
+    ],
+    [
+     738,
+     5991
+    ],
+    [
+     738,
+     5867
+    ],
+    [
+     750,
+     5806
+    ],
+    [
+     785,
+     5750
+    ],
+    [
+     863,
+     5734
+    ],
+    [
+     987,
+     5745
+    ],
+    [
+     1111,
+     5750
+    ],
+    [
+     1234,
+     5755
+    ]
+   ],
+   "varfor": "C: Avenida La Paz fortsätter till Transístmica"
+  },
+  {
+   "do": "path",
+   "name": "Vía España",
+   "near": [
+    4000,
+    6270
+   ],
+   "from": [
+    4200,
+    6440
+   ],
+   "to": [
+    4311,
+    6496
+   ],
+   "via": [
+    [
+     4306,
+     6518
+    ],
+    [
+     4426,
+     6612
+    ],
+    [
+     4522,
+     6687
+    ],
+    [
+     4623,
+     6754
+    ],
+    [
+     4731,
+     6810
+    ],
+    [
+     4895,
+     6891
+    ],
+    [
+     5004,
+     6944
+    ],
+    [
+     5108,
+     7008
+    ],
+    [
+     5210,
+     7075
+    ],
+    [
+     5345,
+     7168
+    ]
+   ],
+   "varfor": "E: Avenida José Agustín Arango fortsätter till kartkanten",
+   "new_end": true
+  }
+ ],
+ "motorväg": [
+  {
+   "do": "drop",
+   "name": "Carretera Panamericana",
+   "near": [
+    -6600,
+    -525
+   ],
+   "within": 12,
+   "varfor": "vändbar mittkörbana, spelet har inga sådana"
+  },
+  {
+   "do": "path",
+   "name": "Chiari",
+   "near": [
+    -5840,
+    -888
+   ],
+   "from": [
+    -5808,
+    -908
+   ],
+   "to": [
+    -5870,
+    -870
+   ],
+   "via": [
+    [
+     -5672,
+     -1031
+    ],
+    [
+     -5700,
+     -995
+    ],
+    [
+     -5740,
+     -953
+    ]
+   ],
+   "new_start": true,
+   "varfor": "utfarten börjar där leden slutar"
+  },
+  {
+   "do": "merge",
+   "name": "Carretera Panamericana",
+   "near": [
+    -5740,
+    -1010
+   ],
+   "within": 40,
+   "into": {
+    "name": "Chiari",
+    "near": [
+     -5740,
+     -979
+    ]
+   },
+   "near_end": [
+    -5800,
+    -945
+   ],
+   "end": -1,
+   "blend": 220,
+   "varfor": "två infarter blir en före leden"
+  }
+ ],
+ "ramp": [
+  {
+   "do": "drop",
+   "near": [
+    3100,
+    2940
+   ],
+   "within": 60,
+   "through": [
+    [
+     3217,
+     3050
+    ],
+    [
+     2986,
+     2816
+    ]
+   ],
+   "varfor": "följde den borttagna körbanan"
+  },
+  {
+   "do": "drop",
+   "near": [
+    3000,
+    2865
+   ],
+   "through": [
+    [
+     2992,
+     2840
+    ],
+    [
+     3009,
+     2891
+    ]
+   ],
+   "varfor": "vändslinga till den borttagna körbanan"
+  },
+  {
+   "do": "path",
+   "near": [
+    2990,
+    2764
+   ],
+   "through": [
+    [
+     2990,
+     2764
+    ],
+    [
+     2909,
+     2673
+    ]
+   ],
+   "from": [
+    2926,
+    2856
+   ],
+   "to": [
+    2925,
+    2695
+   ],
+   "via": [
+    [
+     2800,
+     2866
+    ],
+    [
+     2868,
+     2846
+    ],
+    [
+     2915,
+     2800
+    ],
+    [
+     2928,
+     2740
+    ]
+   ],
+   "new_start": true,
+   "varfor": "påfarten börjar på leden där den går nu"
+  },
+  {
+   "do": "merge",
+   "near": [
+    -5925,
+    -790
+   ],
+   "through": [
+    [
+     -6040,
+     -560
+    ],
+    [
+     -5925,
+     -790
+    ]
+   ],
+   "within": 40,
+   "into": {
+    "name": "Chiari",
+    "near": [
+     -5835,
+     -884
+    ]
+   },
+   "near_end": [
+    -5835,
+    -884
+   ],
+   "end": 0,
+   "blend": 120,
+   "varfor": "avfarten börjar i motorvägen"
+  },
+  {
+   "do": "drop",
+   "near": [
+    1374,
+    1743
+   ],
+   "varfor": "inklämd mellan motorvägen och leden, trafikplatsen har en avfart till"
+  },
+  {
+   "do": "path",
+   "near": [
+    3111,
+    2765
+   ],
+   "through": [
+    [
+     3111,
+     2765
+    ],
+    [
+     3318,
+     2971
+    ]
+   ],
+   "from": [
+    3216,
+    2924
+   ],
+   "to": [
+    2844,
+    2868
+   ],
+   "new_end": true,
+   "via": [
+    [
+     3249,
+     2959
+    ],
+    [
+     3275,
+     2982
+    ],
+    [
+     3300,
+     2990
+    ],
+    [
+     3322,
+     2981
+    ],
+    [
+     3331,
+     2959
+    ],
+    [
+     3322,
+     2936
+    ],
+    [
+     3295,
+     2919
+    ],
+    [
+     3251,
+     2910
+    ],
+    [
+     3200,
+     2904
+    ],
+    [
+     3108,
+     2900
+    ],
+    [
+     3000,
+     2895
+    ],
+    [
+     2940,
+     2889
+    ],
+    [
+     2899,
+     2884
+    ]
+   ],
+   "varfor": "rundare slinga, egen anslutning till leden"
+  },
+  {
+   "do": "path",
+   "near": [
+    3051,
+    2893
+   ],
+   "through": [
+    [
+     3051,
+     2893
+    ],
+    [
+     3452,
+     3154
+    ]
+   ],
+   "from": [
+    2857,
+    2869
+   ],
+   "to": [
+    3395,
+    3076
+   ],
+   "new_start": true,
+   "via": [
+    [
+     2843,
+     2866
+    ],
+    [
+     2900,
+     2871
+    ],
+    [
+     2955,
+     2877
+    ],
+    [
+     3003,
+     2882
+    ],
+    [
+     3051,
+     2886
+    ],
+    [
+     3195,
+     2889
+    ],
+    [
+     3245,
+     2893
+    ],
+    [
+     3292,
+     2902
+    ],
+    [
+     3334,
+     2927
+    ],
+    [
+     3359,
+     2968
+    ],
+    [
+     3378,
+     3020
+    ]
+   ],
+   "varfor": "påfarten började i avfarten och gick inte att nå från leden"
+  }
+ ],
+ "plankorsning": [],
+ "ruter": [
+  {
+   "name": "Avenida Martín Sosa",
+   "at": [
+    -1080,
+    2085
+   ],
+   "street": [
+    [
+     240,
+     1922
+    ],
+    [
+     123,
+     1897
+    ],
+    [
+     -53,
+     1859
+    ],
+    [
+     -171,
+     1865
+    ],
+    [
+     -226,
+     1866
+    ],
+    [
+     -324,
+     1797
+    ],
+    [
+     -400,
+     1740
+    ],
+    [
+     -475,
+     1754
+    ],
+    [
+     -582,
+     1808
+    ],
+    [
+     -637,
+     1830
+    ],
+    [
+     -745,
+     1880
+    ],
+    [
+     -900,
+     1960
+    ],
+    [
+     -1080,
+     2085
+    ],
+    [
+     -1200,
+     2175
+    ]
+   ]
+  },
+  {
+   "name": "Avenida Juan Pablo II",
+   "at": [
+    -1092,
+    3316
+   ],
+   "street": [
+    [
+     -440,
+     3370
+    ],
+    [
+     -700,
+     3330
+    ],
+    [
+     -1092,
+     3316
+    ],
+    [
+     -1230,
+     3316
+    ]
+   ]
+  },
+  {
+   "name": "Boulevard Pacífica",
+   "at": [
+    1964,
+    1935
+   ],
+   "street": [
+    [
+     230,
+     3677
+    ],
+    [
+     329,
+     3604
+    ],
+    [
+     423,
+     3524
+    ],
+    [
+     475,
+     3491
+    ],
+    [
+     589,
+     3444
+    ],
+    [
+     687,
+     3371
+    ],
+    [
+     781,
+     3293
+    ],
+    [
+     885,
+     3227
+    ],
+    [
+     1002,
+     3186
+    ],
+    [
+     1177,
+     3127
+    ],
+    [
+     1353,
+     3068
+    ],
+    [
+     1430,
+     3035
+    ],
+    [
+     1486,
+     2955
+    ],
+    [
+     1563,
+     2786
+    ],
+    [
+     1616,
+     2676
+    ],
+    [
+     1667,
+     2564
+    ],
+    [
+     1725,
+     2487
+    ],
+    [
+     1800,
+     2430
+    ],
+    [
+     1890,
+     2300
+    ],
+    [
+     1950,
+     2050
+    ],
+    [
+     1968,
+     1940
+    ],
+    [
+     1985,
+     1800
+    ]
+   ]
+  },
+  {
+   "name": "Boulevard Costa del Este",
+   "at": [
+    5267,
+    5178
+   ],
+   "street": [
+    [
+     4420,
+     5110
+    ],
+    [
+     4800,
+     5290
+    ],
+    [
+     5150,
+     5240
+    ],
+    [
+     5267,
+     5178
+    ],
+    [
+     5400,
+     5100
+    ]
+   ]
+  }
+ ],
+ "broar": [
+  {
+   "name": "A",
+   "over": "Avenida de la Amistad",
+   "at": [
+    -2478,
+    461
+   ]
+  },
+  {
+   "name": "C",
+   "over": "Centenario",
+   "at": [
+    290,
+    6465
+   ]
+  },
+  {
+   "name": "E",
+   "over": "Cincuentenario",
+   "at": [
+    4308,
+    6510
+   ]
+  },
+  {
+   "name": "G",
+   "over": "Pacífica",
+   "at": [
+    1725,
+    2487
+   ]
+  },
+  {
+   "name": "H",
+   "over": "Transístmica",
+   "at": [
+    -290,
+    2925
+   ]
+  },
+  {
+   "name": "J",
+   "over": "Martín Sosa",
+   "at": [
+    -745,
+    1882
+   ]
+  }
+ ],
+ "forbindelser": [
+  {
+   "name": "A",
+   "street": [
+    [
+     -2270,
+     560
+    ],
+    [
+     -2262,
+     520
+    ],
+    [
+     -2250,
+     470
+    ]
+   ]
+  },
+  {
+   "name": "C",
+   "street": [
+    [
+     185,
+     6600
+    ],
+    [
+     165,
+     6487
+    ],
+    [
+     145,
+     6375
+    ]
+   ]
+  },
+  {
+   "name": "E",
+   "street": [
+    [
+     4280,
+     6690
+    ],
+    [
+     4215,
+     6670
+    ],
+    [
+     4165,
+     6600
+    ],
+    [
+     4142,
+     6500
+    ],
+    [
+     4160,
+     6400
+    ]
+   ]
+  },
+  {
+   "name": "G",
+   "street": [
+    [
+     1622,
+     2357
+    ],
+    [
+     1665,
+     2318
+    ],
+    [
+     1740,
+     2305
+    ],
+    [
+     1810,
+     2320
+    ],
+    [
+     1872,
+     2352
+    ]
+   ]
+  },
+  {
+   "name": "H",
+   "street": [
+    [
+     -380,
+     2775
+    ],
+    [
+     -290,
+     2745
+    ],
+    [
+     -205,
+     2750
+    ]
+   ]
+  },
+  {
+   "name": "J",
+   "street": [
+    [
+     -705,
+     2060
+    ],
+    [
+     -770,
+     2075
+    ],
+    [
+     -850,
+     2045
+    ],
+    [
+     -900,
+     1965
+    ]
+   ]
+  }
+ ]
+}

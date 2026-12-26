@@ -1,4 +1,4 @@
-# The editor by hand, final save, release
+# The editor, final save, release
 
 ## Starting
 
@@ -6,29 +6,53 @@ Without the launcher: `Cities2.exe --developerMode --startEditor` with `SteamApp
 `cs2map.py start` does this. `--no-mods` adds `--disableModding`; `--menu` leaves out the editor.
 Started like this no playset is active, so the user's mods stay off. `doctor` shows what was loaded.
 
-## Final save
+## Final save: Claude does all of it
 
-Save the finished map from an editor started with `--no-mods`, so that no mod leaves traces in it. The mod is then not there, so this step needs
-screen control or the user:
+The finished map is saved from an editor started with `--no-mods`, so that no mod leaves traces in it, and because the mod's `savemap` writes area, connections and
+resources as zero in the map's metadata. The mod is then not there, so this takes screen control (computer-use). **Claude does every step.** The user only gives
+permission: to start the game in full screen, access to `Cities2.exe`, and control of the screen. Never hand over a list of clicks, and never ask the user to load, fill in,
+pick or save anything. If access is refused or the tool is missing, say so and ask how the user wants to go on.
 
-1. Workspace, "..." at Map, Load map, choose the `_work` map, confirm.
-2. Click Map: check name, description, start camera, start tiles, theme, thumbnail.
-3. "..." at Map, Save map, select the real map in the list, Save Map, confirm overwrite.
+1. Make the pictures (preview 16:9, thumbnail square; `examples/panama/images.py` draws them from the map's data) and write name and description.
+   Put the pictures in the game's `Screenshots` folder BEFORE starting.
+2. Close the game, `cs2map.py start --no-mods`.
+3. `request_access` for **`Cities2.exe`** while the game runs ("Cities: Skylines II" is not found). Background clicks do not work on the game's panels, so full control is needed.
+4. Do the clicks below. Take a screenshot before each panel.
+5. Release control, `backup` the saved map, `stop`.
+6. Check the file without the game: `python scripts/check_map.py NEW.cok OLD.cok` lists what changed. When replacing a map, only forest, buildable land and other things you
+   meant to change may differ. By hand: a `.cok` is a zip. `NAME.MapMetadata` is JSON with theme, temperature, connections and resources (not zero), and `contentPrerequisites` null.
+   `NAME_en-US.loc` has name and description.
+7. Start with the mod, `newgame` on the final map: count nets, trees and sources, compare with what you built, and read `camera`. Do it on the final file, since climate and camera were set after the test game.
+   A new game soon gets dark: compare road shapes with pictures taken in the editor, in daylight.
+8. `stop`, and with the user's yes move the `_work` map out of the game's folder so that only the finished one shows.
 
-Overwriting through the list keeps the map's identity, name and picture. In the load panel the Delete button sits just above Load: look before clicking.
-Then `backup`, start with the mod again, `newgame` on the saved map, count nets, trees and sources, and compare with what you built.
+Positions are hints in a 1568 x 656 screenshot of a 3440 x 1440 screen. **They move** with the screen and when the System Errors panel is open. Text fields: click, ctrl+a, type, Return.
+
+| Step | Click | Check |
+|---|---|---|
+| Load | Workspace, "..." on the row Map (198,71), **Load map** (221,104). In Select Map click the map, then **Load Map** (1358,605) | the right map is orange. **Delete Map sits just above** |
+| Confirm | "All unsaved progress will be lost": YES (711,345), only if nothing is unsaved | wait about 20 s |
+| Details | click the row **Map** itself (100,71): Map Inspector | |
+| Name, description | Map Name (1462,107), Map Description (1462,180). Accents work | a long text looks cut off but is saved whole |
+| Start time | Starting Time (1524,323), e.g. `09:00`. 07:00 was dark in one climate; that 09:00 is lighter is not proven | |
+| Start camera | type Pivot X/Y/Z, Angle, Zoom as numbers: x east, y height, z north. "Capture Camera Properties" takes the current view instead | `camera` in the test game |
+| Theme | Europe (1400,515), North America (1447,515) | chosen one is orange |
+| Preview | click the picture under Preview, click the image, **Select** (1335,605) | shows at once |
+| Thumbnail | click the picture under Thumbnail, **type the file name in the search field** (1415,41): the list has over 700 images. Click the image, Select | shows at once |
+| Climate | Workspace, **Climate** (54,89), list Climate prefab. `TemperateSunshinePeninsulaClimate` has summer all year and suits the tropics | read the name back |
+| Save | "...", **Save map** (221,121). Click the real map in the list, or type a new File Name. **Zoom in and read the name**, Save Map, confirm overwrite | the file in `Maps/` is new |
+
+- **File Name is filled in with the loaded map's name.** A missed click leaves it, and the working copy is overwritten. The field moves up when the error panel is open.
+- **Never click Share map**, in the same menu: it publishes.
+- Overwriting through the list keeps the map's identity, name and picture. Details and climate follow along when a finished map was loaded, saved as `_work` and rebuilt: check, do not retype.
+- Avoid "Select from disk" for pictures: it shows a placeholder and logs "Asset not found" at first, and opens in a folder that may belong to another project.
 
 ## Screen control notes
 
-- Prefer the mod. If you must click: Options, Graphics, Display Mode "Fullscreen Windowed", otherwise the game minimises when it loses focus.
+- Prefer the mod for everything but the final save. Options, Graphics, Display Mode "Fullscreen Windowed", otherwise the game minimises when it loses focus.
 - Bring the game to front before each batch. Letters typed into the game move the camera. Escape opens the pause menu.
-- "Capture Camera Properties" overwrites the start camera. Restore it before saving.
 - Water pump, tools and panels keep their state after the panel is closed; choose another tool before clicking Save.
-
-## Thumbnail
-
-Put the image in the game's `Screenshots` folder BEFORE starting; images added later give "asset not found". Preview 16:9, thumbnail square.
-All versions of a map show the same title in the New Game list. Recognise yours by temperature or resources, and offer to clear out old versions.
+- All versions of a map show the same title in the New Game list. Recognise yours by temperature or resources, and offer to clear out old versions.
 
 ## Publishing
 

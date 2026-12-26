@@ -11,5 +11,7 @@
   A narrow river is hard for the surface water pump, which reaches the far bank: check that some bend is wide enough. Groundwater pumps
   are available from the start.
 - **Power:** a `High-voltage Line` from the map edge towards the start area gives import. The open end shows "Powerline Not Connected"; expected.
+  Keep spans under 180 m (`edgeMax` in `prefabs`): the game took 230 m without a word, so check the lengths in the file.
 - **Air** (`outadd`): connection objects exactly on the edge give flights with no road; name them after real airports. The player builds the airport.
-- **Climate** is chosen in the editor (Climate panel). The list scrolls; read the name back afterwards.
+- **Shipping lane** (`Medium Seaway`, laid with `net`): 210 m wide and flattens the ground. Keep its middle over 105 m from land. `examples/panama/seaway.py` finds such a line.
+- **Climate** is chosen by Claude in the editor (Climate panel, see editor-and-release.md). The list scrolls; read the name back afterwards.

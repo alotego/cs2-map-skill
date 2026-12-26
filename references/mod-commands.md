@@ -31,11 +31,12 @@ Objects ordered with `net`, `trees`, `outadd` appear a few frames later: wait a 
 | `resources`, `wind FILE` | totals in km2; wind at points |
 | `outlist`, `outprefabs`, `outadd FILE`, `outname FILE` | outside connection objects; rows prefab x z name, exactly on the edge |
 | `outdel NAME` | remove air connections with that name, `"*"` = all |
-| `starttilelist`, `starttiles FILE` | show; set exactly 9 rows x z of tile centres |
+| `starttilelist` | show the start tiles |
+| `starttiles FILE` | set them: exactly 9 rows x z of tile centres. Without a file it fails with `IndexOutOfRangeException` |
 | `prereqs` | which used prefabs need a DLC or other content |
 | `camera x y z zoom pitch yaw` | move; without arguments reports. Yaw 0 looks north |
 | `tour FILE` | screenshots; use `cs2map.py shots` |
-| `trains FILE` | append one row per train car: frame, car, train, x y z, speed, prefab |
+| `trains FILE` | use `cs2map.py trains`, which notices a paused game; append one row per train car: frame, car, train, x y z, speed, prefab |
 | `components x z` | component names of the nearest edge and its nodes, for debugging the mod |
 
 ## Changing the mod

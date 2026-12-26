@@ -8,16 +8,20 @@ x east, z north, y = road surface height in metres. Points on x or z = +-7168 be
 Lines that start or end within 1 m of each other share a node; an end within 2.5 m of another line is joined to it (T-junction). Two lines that cross within 3 m of height get a
 common node (a level crossing for rail + road); with more height between them they stay grade separated.
 Where the surface is > 4.2 m above the ground a bridge is made. Writes OUT_names.tsv for the mod command `roadnames`.
-Shape the ground to the lines (heightmap) first: this only lays the net."""
+The game puts a pillar at every joint between two bridge pieces: joints are moved so that none stands in a road or track below.
+Shape the ground to the lines (heightmap) first: this only lays the net. Then run check_paper.py on OUT.tsv."""
 import argparse, json
 from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy.interpolate import CubicSpline
 from scipy.ndimage import map_coordinates
+from scipy.spatial import cKDTree
+from netfile import use_widths, width
 
-ap = argparse.ArgumentParser(); ap.add_argument('lines'); ap.add_argument('heightmap'); ap.add_argument('out'); ap.add_argument('--height-scale', type=float, default=4096)
+ap = argparse.ArgumentParser(); ap.add_argument('lines'); ap.add_argument('heightmap'); ap.add_argument('out'); ap.add_argument('--height-scale', type=float, default=4096); ap.add_argument('--widths', help='prefabs.tsv from the game')
 A = ap.parse_args(); H = 7168.0; Image.MAX_IMAGE_PIXELS = None
+if A.widths: use_widths(A.widths)
 T = np.asarray(Image.open(A.heightmap)).astype(float) / 65535 * A.height_scale; PX = 2 * H / T.shape[0]
 ground = lambda p: map_coordinates(T, [(H - p[:, 1]) / PX - .5, (p[:, 0] + H) / PX - .5], order=1, mode='nearest')
 
@@ -96,9 +100,38 @@ def curve(B, n=25):
     t = np.linspace(0, 1, n)[:, None]; return (1 - t) ** 3 * B[0] + 3 * t * (1 - t) ** 2 * B[1] + 3 * t * t * (1 - t) * B[2] + t ** 3 * B[3]
 
 
-def ok(l, a, b):
+def ok(l, a, b, side=.8, up=.45):
     q = curve(bez(l, a, b, l.f(a), l.f(b))); r = l.f(np.linspace(a, b, 300)); d = np.hypot(q[:, None, 0] - r[None, :, 0], q[:, None, 2] - r[None, :, 2]); j = d.argmin(1)
-    return d.min(1).max() < .8 and np.abs(q[:, 1] - r[j, 1]).max() < .45
+    return d.min(1).max() < side and np.abs(q[:, 1] - r[j, 1]).max() < up
+
+
+TREE = {k: cKDTree(l.pq[:, [0, 2]]) for k, l in L.items()}
+
+
+def blocked(k, s, room=3.0):
+    """Would a pillar at s on line k stand in a road or track at least 4 m below?"""
+    p = L[k].f(s)
+    for j, l in L.items():
+        if j == k: continue
+        d, i = TREE[j].query(p[[0, 2]])
+        if d < width(l.prefab) / 2 + room and p[1] - l.pq[i, 1] > 4: return True
+    return False
+
+
+def spans(k, s0, s1, inside):
+    """Fewest pieces between s0 and s1 with every joint on the bridge clear of roads below. Follows the line less exactly if it must."""
+    l = L[k]; c = np.linspace(s0, s1, max(2, int((s1 - s0) / 3) + 1)); free = [i in (0, len(c) - 1) or not (inside(x) and blocked(k, x)) for i, x in enumerate(c)]
+    for side, up in ((.8, .45), (1.5, .7), (2.5, 1.0)):
+        best = {0: (0, None)}
+        for j in range(1, len(c)):
+            if not free[j]: continue
+            opt = [(best[i][0] + 1 + ((c[j] - c[i]) / 150) ** 2 * .3, i) for i in best if 18 <= c[j] - c[i] <= 150 and ok(l, c[i], c[j], side, up)]
+            if opt: best[j] = min(opt)
+        if len(c) - 1 in best:
+            out = [len(c) - 1]
+            while best[out[-1]][1] is not None: out.append(best[out[-1]][1])
+            return c[out[::-1]], side
+    return None, None
 
 
 rows, labels = [], []
@@ -114,10 +147,16 @@ for k, l in L.items():
         while (s1 - s0) / n > 150 or not all(ok(l, u, v) for u, v in zip(np.linspace(s0, s1, n + 1)[:-1], np.linspace(s0, s1, n + 1)[1:])):
             if n > 1 and (s1 - s0) / (n + 1) < 18: break
             n += 1
-        g = np.linspace(s0, s1, n + 1)
+        g = np.linspace(s0, s1, n + 1); raised = lambda s: any(a + 13 < s < b - 13 for a, b in br); mid = l.f((s0 + s1) / 2)
+        if any(raised(x) and blocked(k, x) for x in g[1:-1]):
+            h, side = spans(k, s0, s1, raised)
+            if h is None: print(f'WARNING pillar in a road under {k} near ({mid[0]:.0f},{mid[2]:.0f}): no free joints; move the line or shorten the bridge')
+            else: print(f'joints moved {k} ({mid[0]:.0f},{mid[2]:.0f}): {len(g) - 1} -> {len(h) - 1} pieces, longest {np.diff(h).max():.0f} m, off the line by at most {side} m'); g = h
+        for x in (s0, s1):
+            if raised(x) and blocked(k, x): print(f'WARNING pillar in a road under {k} at ({l.f(x)[0]:.0f},{l.f(x)[2]:.0f}): fixed node above a road')
         for u, v in zip(g[:-1], g[1:]):
             B = bez(l, u, v, l.nodes.get(float(u), l.f(u)), l.nodes.get(float(v), l.f(v))); m = (u + v) / 2
-            up = lambda s: max(8.5, float(l.f(s)[1] - ground(l.f(s)[None, [0, 2]])[0])); inner = lambda s: any(a + 13 < s < b - 13 for a, b in br)
+            up = lambda s: max(8.5, float(l.f(s)[1] - ground(l.f(s)[None, [0, 2]])[0])); inner = raised
             e = (up(u) if inner(u) else 0, up(m) if any(a - 1 <= m <= b + 1 for a, b in br) else 0, up(v) if inner(v) else 0)
             rows.append('\t'.join([l.prefab] + [f'{x:.3f}' for x in B.ravel()] + [f'{x:.2f}' for x in e])); c = curve(B); steep = max(steep, np.abs(np.gradient(c[:, 1], (v - u) / 24)).max())
             if l.label: labels.append(f'{c[12][0]:.1f}\t{c[12][2]:.1f}\t{v - u:.0f}\t{l.label}')

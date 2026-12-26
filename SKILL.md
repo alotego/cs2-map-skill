@@ -30,7 +30,7 @@ cs2map.py start                 # editor, no launcher; Steam must be running
 cs2map.py load MyMap
 cs2map.py save MyMap_work
   ... change things with `send`, `put`, `trees` ...
-cs2map.py shots views.txt out.jpg     # then look at the picture
+cs2map.py shots views.txt out.jpg     # rows "name x z zoom pitch yaw"; then look at the picture
 python scripts/check_net.py           # roads against ground and water
 cs2map.py save MyMap_work
 cs2map.py newgame MyMap_work && cs2map.py trains 60    # traffic, trains, warnings
@@ -43,25 +43,31 @@ For the same reason, close that process afterwards instead of handing it to the 
 
 ## Order of work for a new map
 
+**Before anything else, for a real place:** run `fetch_osm.py` and tell the user what the printed number of ramp pieces and bridges means. Hundreds mean that
+interchanges will be simplified and some will need work by the user; offer another cut. See [interchanges.md](references/interchanges.md).
+
 `start` opens the editor with an empty flat map: no `load` needed. Import `worldmap` and `heightmap`, set `sealevel`, and `save NAME_work`.
-Name, description, theme, climate, start camera and thumbnail are set by hand in the editor at the end.
+Name, description, theme, climate, start camera and pictures are set in the editor at the end. **Claude does this**, with screen control: see
+[editor-and-release.md](references/editor-and-release.md). Never hand the user a list of clicks. The user only gives permission.
 
 Each step rests on the one before, so finish and check one before the next. Read the reference when you get there.
 
 | Step | Read |
 |---|---|
-| 1. Elevation -> heightmap + world map, lakes and river beds dug, ground shaped along roads and rail | [terrain-and-water.md](references/terrain-and-water.md) |
-| 2. Water sources, fill, check levels, leaks and direction of flow | same |
-| 3. Rail and main roads, bridges, outside connections, names | [roads-and-rail.md](references/roads-and-rail.md) |
-| 4. Forest, resources, start tiles, power, air connections, climate | [content.md](references/content.md) |
-| 5. Test game, thumbnail, final save without mods, publishing | [editor-and-release.md](references/editor-and-release.md) |
+| 1. On paper: elevation -> heightmap + world map, lakes and river beds dug | [terrain-and-water.md](references/terrain-and-water.md) |
+| 2. On paper: road and rail lines, ground shaped along them, `roads.py`, `check_paper.py` on the whole net, repairs. Finish this before the first import: a fault found later means new ground, new import and new water | [roads-and-rail.md](references/roads-and-rail.md); in a city also [interchanges.md](references/interchanges.md) |
+| 3. In the game: import, water sources, fill, check levels, leaks and direction of flow | terrain-and-water.md |
+| 4. Lay roads and rail, names; look at bridges, ramp ends, crossings, outside connections | roads-and-rail.md |
+| 5. Forest, resources, start tiles, power, air connections, climate | [content.md](references/content.md) |
+| 6. Test game, thumbnail, final save without mods, publishing | [editor-and-release.md](references/editor-and-release.md) |
 
 Crashes, hangs, "playset" errors: [troubleshooting.md](references/troubleshooting.md).
 `examples/bollebygd/` holds the scripts of a complete real map: read them for algorithms (river burning, corridor shaping,
-flow profile, forest density). They have that map's names and paths inside and are not meant to run as they are.
+flow profile, forest density), `examples/panama/` those of a city with complex interchanges. They have those maps' names and paths inside and are not meant to run as they are.
 
 ## Changing an existing map
 
+Faults in interchanges, overlapping roads, flat crossings: follow [interchanges.md](references/interchanges.md).
 Changing a road usually means changing the ground. A safe order:
 
 1. Change the lines and heights in the data, build the new heightmap, compare it with the old one: only the intended area may differ.
@@ -73,8 +79,11 @@ Changing a road usually means changing the ground. A safe order:
 
 ## What counts as done
 
+- `check_paper.py` has gone through the whole net: no pillar in a road, no roads inside each other (except where a ramp joins), every piece can be reached and left.
+- Every crossing that is grade separated in OpenStreetMap is so in the map too, or is named to the user.
+- The user has the numbered list and picture of what remains. Never call a city map finished without it.
 - Do not say a road or bridge is fixed until you have looked at it close up (zoom 150-700). The overview at 2500 hides gaps,
-  kinks and height steps.
+  kinks and height steps. Pillars show only from the side, bad ramp ends only from close above.
 - Read numbers from the game (`dumpnet`, `measure`, `check_net.py`), not from your own input files.
 - Check the saved file, not the memory: load it in a new game process and count again.
 - Say what you did not test. A test game of a minute proves traffic and trains, not a whole year or an economy.
