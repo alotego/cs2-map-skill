@@ -57,8 +57,7 @@ On one computer, with game version 1.7.0, December 2026.
 | A new map from the empty editor, with sea | A long game on a coast |
 | Short test games with traffic, trains and water | |
 | New river pieces added to a finished map | |
-| | `start` with the warning about mods and the longer wait: only parts of it, outside the game |
-| | the new names of the tool's work files, used by `trees`, `shots`, `trains` and `check_net.py` |
+| `start` with an empty playset, `trees`, `shots`, `trains`, `check_net.py` | The warning in `start` when a playset with mods was loaded: only its reading of the log, outside the game |
 
 Outside the game: elevation and OpenStreetMap download for Sweden, Norway and New Zealand, and a wider download for Panama. `check_rivers.py` on one real map, where it finds the three
 faults known there, on fresh data for a place in Norway, and on a small made-up map. `check_paper.py` and `draw_areas.py` on one real city.
