@@ -51,7 +51,7 @@ Positions are hints in a 1568 x 656 screenshot of a 3440 x 1440 screen. **They m
 | Save | "...", **Save map** (221,121). Click the real map in the list, or type a new File Name. **Zoom in and read the name**, Save Map, confirm overwrite | the file in `Maps/` is new |
 
 - **File Name is filled in with the loaded map's name.** A missed click leaves it, and the working copy is overwritten. The field moves up when the error panel is open.
-- **Never click Share map**, in the same menu: it publishes.
+- **Do not click Share map** here, in the same menu: it is the way to publishing, which needs its own yes (see Publishing).
 - Overwriting through the list keeps the map's identity, name and picture. Details and climate follow along when a finished map was loaded, saved as `_work` and rebuilt: check, do not retype.
 - Avoid "Select from disk" for pictures: it shows a placeholder and logs "Asset not found" at first, and opens in a folder that may belong to another project.
 
@@ -64,5 +64,20 @@ Positions are hints in a 1568 x 656 screenshot of a 3440 x 1440 screen. **They m
 
 ## Publishing
 
-Only on the user's explicit yes. Credit sources in the description: OpenStreetMap contributors (ODbL), and the elevation model by its licence.
+Only on the user's explicit yes, each time. Show the user the exact description and change note first, and get the yes to those texts.
+Credit sources in the description: OpenStreetMap contributors (ODbL), and the elevation model by its licence.
 Check `prereqs`, and test a new game with no mods at all first.
+
+**Updating a map that is already published** (done once, 1.7.0). Same screen control as the final save, editor started with `--no-mods`:
+
+1. Read the public page first, `https://mods.paradoxplaza.com/mods/ID/Windows`: which version is out, and are the sources credited?
+2. Load the finished map. "...", **Share map** (222,138). The panel is called Save Map and Share: check the file name, **Save and Share**, confirm overwrite. This saves the map again on the
+   computer, so have a backup. Nothing is published yet.
+3. In Upload Asset, tick **Update previously shared asset**, then choose the map by its ID under Existing asset. **Without this a second page is created.** The old descriptions are filled in.
+4. Fill in Version (new number, required), Changelog (required) and Long Description. The fields move when the red messages disappear: one field at a time, with a screenshot between.
+5. Before sending: scroll down, open Additional Assets (only the map's own files should be there), read all texts, and compare the newly saved file with the backup (`check_map.py`).
+6. **Submit** publishes at once, with no further question. Wait for "Upload Complete!" and check that the Asset ID is the right one.
+7. The page says "pending publication" and shows the old text and version for some minutes, possibly longer. Not finished until the page shows the new version number.
+
+If the game asks for a login or for terms to be accepted, stop and leave that to the user. Subscribers' saved cities keep the old map: say in the change note that a new city is needed.
+Not tried here: publishing a map for the first time.
